@@ -5,12 +5,13 @@
 # - Quem cria a campanha é o Mestre e recebe um código de convite.
 # - Qualquer usuário que digitar o código entra como Jogador e adiciona seus agentes.
 # - Cada jogador remove os próprios agentes (ou sai da campanha).
-# - O Mestre remove qualquer agente ou jogador, edita e exclui a campanha.
+# - O Mestre adiciona agentes próprios ou dos membros, remove agentes/jogadores, edita e exclui a campanha.
 
 import random
 import string
 from datetime import date
 import pandas as pd
+from entradas import inteiro_valido, escolher_indice
 from persistencia import (
     ARQUIVO_USUARIOS,
     ARQUIVO_PERSONAGENS,
@@ -28,6 +29,7 @@ from prestigio import obter_pp, obter_patente, definir_pp
 # ======================================================
 
 def _txt(valor, padrao="-"):
+    """Explica e executa a rotina de  txt, respeitando as regras e validações do sistema."""
     if valor is None or pd.isna(valor):
         return padrao
     s = str(valor).strip()
@@ -43,6 +45,7 @@ def _colunas_texto(df, colunas):
 
 
 def gerar_codigo(df_campanhas):
+    """Explica e executa a rotina de gerar codigo, respeitando as regras e validações do sistema."""
     existentes = set(df_campanhas["codigo"].astype(str).str.upper()) if not df_campanhas.empty else set()
     alfabeto = string.ascii_uppercase + string.digits
     while True:
@@ -52,6 +55,7 @@ def gerar_codigo(df_campanhas):
 
 
 def obter_campanha(id_campanha):
+    """Explica e executa a rotina de obter campanha, respeitando as regras e validações do sistema."""
     df = carregar_tabela(ARQUIVO_CAMPANHAS)
     if df.empty:
         return None
@@ -60,6 +64,7 @@ def obter_campanha(id_campanha):
 
 
 def eh_membro(id_campanha, id_usuario):
+    """Explica e executa a rotina de eh membro, respeitando as regras e validações do sistema."""
     df = carregar_tabela(ARQUIVO_CAMPANHA_MEMBROS)
     if df.empty:
         return False
@@ -81,6 +86,7 @@ def campanhas_do_usuario(id_usuario):
 
 
 def jogadores_da_campanha(id_campanha):
+    """Explica e executa a rotina de jogadores da campanha, respeitando as regras e validações do sistema."""
     df_m = carregar_tabela(ARQUIVO_CAMPANHA_MEMBROS)
     df_u = carregar_tabela(ARQUIVO_USUARIOS)
     if df_m.empty or df_u.empty:
@@ -114,15 +120,17 @@ def agentes_da_campanha(id_campanha):
 
 
 def _listar_agentes_numerados(agentes):
+    """Explica e executa a rotina de  listar agentes numerados, respeitando as regras e validações do sistema."""
     for i, a in agentes.iterrows():
         print(f"[{i + 1:>2}] {a['nome']} ({a['jogador']}) | {a['classe']} NEX {a['NEX']}%")
 
 
 def _escolher_numero(total, mensagem):
+    """Explica e executa a rotina de  escolher numero, respeitando as regras e validações do sistema."""
     escolha = input(mensagem).strip()
     if escolha == "0":
         return None
-    if not escolha.isdigit() or not (1 <= int(escolha) <= total):
+    if not inteiro_valido(escolha) or not (1 <= int(escolha) <= total):
         print("[ERRO] Número inválido.")
         return None
     return int(escolha) - 1
@@ -133,6 +141,7 @@ def _escolher_numero(total, mensagem):
 # ======================================================
 
 def _remover_vinculo_agente(id_campanha, id_personagem):
+    """Explica e executa a rotina de  remover vinculo agente, respeitando as regras e validações do sistema."""
     df_ca = carregar_tabela(ARQUIVO_CAMPANHA_AGENTES)
     if df_ca.empty:
         return
@@ -159,6 +168,7 @@ def _remover_membro(id_campanha, id_usuario):
 
 
 def excluir_campanha_por_id(id_campanha):
+    """Explica e executa a rotina de excluir campanha por id, respeitando as regras e validações do sistema."""
     id_c = int(id_campanha)
     for arquivo in (ARQUIVO_CAMPANHAS, ARQUIVO_CAMPANHA_MEMBROS, ARQUIVO_CAMPANHA_AGENTES):
         df = carregar_tabela(arquivo)
@@ -197,6 +207,7 @@ def atualizar_nome_mestre(id_usuario, novo_nome):
 # ======================================================
 
 def exibir_cabecalho(camp, mestre):
+    """Explica e executa a rotina de exibir cabecalho, respeitando as regras e validações do sistema."""
     print("\n" + "=" * 70)
     print(f" CAMPANHA: {str(camp['nome']).upper()}")
     print(f" Mestre: {_txt(camp.get('nomeMestre'))} | Criada em: {_txt(camp.get('dataCriacao'))}")
@@ -207,6 +218,7 @@ def exibir_cabecalho(camp, mestre):
 
 
 def exibir_mesa(id_campanha):
+    """Explica e executa a rotina de exibir mesa, respeitando as regras e validações do sistema."""
     agentes = agentes_da_campanha(id_campanha)
     jogadores = jogadores_da_campanha(id_campanha)
 
@@ -218,7 +230,7 @@ def exibir_mesa(id_campanha):
             pp = obter_pp(a.to_dict())
             patente = obter_patente(pp)["nome"]
             print(f" [{i + 1:>2}] {str(a['nome']).ljust(18)} ({a['jogador']}) | {a['classe']} NEX {a['NEX']}% | "
-                  f"{patente} ({pp} PP) | PV {a['pvMAX']} SAN {a['sanMAX']} PE {a['peMAX']}")
+                  f"{patente} ({pp} PP) | PV {a['pvATUAL']}/{a['pvMAX']} SAN {a['sanATUAL']}/{a['sanMAX']} PE {a['peATUAL']}/{a['peMAX']}")
 
     if not jogadores.empty:
         com_agente = set(agentes["id_usuario"]) if not agentes.empty else set()
@@ -234,6 +246,7 @@ def exibir_mesa(id_campanha):
 # ======================================================
 
 def criar_campanha(usuario):
+    """Explica e executa a rotina de criar campanha, respeitando as regras e validações do sistema."""
     print("\n--- CRIAR CAMPANHA ---")
     nome = input("Nome da campanha: ").strip()
     if not nome:
@@ -256,6 +269,7 @@ def criar_campanha(usuario):
 
 
 def entrar_campanha(usuario, exibir_ficha):
+    """Explica e executa a rotina de entrar campanha, respeitando as regras e validações do sistema."""
     print("\n--- ENTRAR EM UMA CAMPANHA ---")
     codigo = input("Código de convite (ex.: OP-AB12C): ").strip().upper()
 
@@ -297,47 +311,80 @@ def entrar_campanha(usuario, exibir_ficha):
 # AGENTES NA CAMPANHA
 # ======================================================
 
-def adicionar_agente_campanha(camp, usuario):
-    id_c = int(camp["id"])
+def _donos_permitidos(id_campanha, usuario):
+    """Mestre: próprios agentes e membros da mesa. Jogador: apenas os seus."""
+    camp = obter_campanha(id_campanha)
+    if not camp or not usuario:
+        raise PermissionError("Campanha inexistente ou usuário não autenticado.")
     uid = int(usuario["id"])
-
     if int(camp["id_mestre"]) == uid:
-        print("[ERRO] O mestre não adiciona agentes à própria mesa.")
-        return
-    if not eh_membro(id_c, uid):
-        print("[ERRO] Você precisa entrar na campanha pelo código primeiro.")
-        return
+        jogadores = jogadores_da_campanha(id_campanha)
+        return camp, {uid, *jogadores["id"].astype(int).tolist()}, True
+    if not eh_membro(id_campanha, uid):
+        raise PermissionError("Você precisa entrar na campanha pelo código primeiro.")
+    return camp, {uid}, False
 
+
+def agentes_disponiveis_campanha(id_campanha, usuario):
+    """Explica e executa a rotina de agentes disponiveis campanha, respeitando as regras e validações do sistema."""
+    _, donos, _ = _donos_permitidos(id_campanha, usuario)
     df_p = carregar_tabela(ARQUIVO_PERSONAGENS)
-    meus = df_p[df_p["id_usuario"].astype(int) == uid] if not df_p.empty else df_p
-    if meus.empty:
-        print("[ERRO] Você ainda não possui agentes. Crie um no menu principal.")
-        return
-
+    if df_p.empty:
+        return df_p
     df_ca = carregar_tabela(ARQUIVO_CAMPANHA_AGENTES)
     ja_na_mesa = set()
     if not df_ca.empty:
-        ja_na_mesa = set(df_ca[df_ca["id_campanha"].astype(int) == id_c]["id_personagem"].astype(int))
+        ja_na_mesa = set(df_ca.loc[df_ca["id_campanha"].astype(int) == int(id_campanha), "id_personagem"].astype(int))
+    disponiveis = df_p[df_p["id_usuario"].astype(int).isin(donos) & ~df_p["id"].astype(int).isin(ja_na_mesa)].copy()
+    df_u = carregar_tabela(ARQUIVO_USUARIOS)
+    nomes = dict(zip(df_u["id"].astype(int), df_u["nome"])) if not df_u.empty else {}
+    disponiveis["jogador"] = disponiveis["id_usuario"].astype(int).map(nomes).fillna("?")
+    return disponiveis.sort_values(["jogador", "nome"]).reset_index(drop=True)
 
-    disponiveis = meus[~meus["id"].astype(int).isin(ja_na_mesa)].reset_index(drop=True)
-    if disponiveis.empty:
-        print("[ERRO] Todos os seus agentes já estão nesta campanha.")
-        return
 
-    print("\n--- SEUS AGENTES DISPONÍVEIS ---")
-    for i, a in disponiveis.iterrows():
-        print(f"[{i + 1:>2}] {a['nome']} | {a['classe']} NEX {a['NEX']}%")
-
-    idx = _escolher_numero(len(disponiveis), "\nNúmero do agente (ou 0 para cancelar): ")
-    if idx is None:
-        return
-    agente = disponiveis.iloc[idx]
-
+def vincular_agente_campanha(id_campanha, usuario, id_personagem):
+    """Valida autorização, propriedade e duplicidade no momento de salvar."""
+    camp, donos, _ = _donos_permitidos(id_campanha, usuario)
+    df_p = carregar_tabela(ARQUIVO_PERSONAGENS)
+    agente = df_p[df_p["id"].astype(int) == int(id_personagem)] if not df_p.empty else df_p
+    if agente.empty:
+        raise ValueError("Agente não encontrado.")
+    if int(agente.iloc[0]["id_usuario"]) not in donos:
+        raise PermissionError("O agente não pertence a um usuário autorizado nesta campanha.")
+    df_ca = carregar_tabela(ARQUIVO_CAMPANHA_AGENTES)
+    if not df_ca.empty:
+        existe = (df_ca["id_campanha"].astype(int) == int(id_campanha)) & (df_ca["id_personagem"].astype(int) == int(id_personagem))
+        if existe.any():
+            raise ValueError("Este agente já está vinculado à campanha.")
     novo_id = 1 if df_ca.empty else int(df_ca["id"].max()) + 1
-    reg = {"id": novo_id, "id_campanha": id_c, "id_personagem": int(agente["id"])}
+    reg = {"id": novo_id, "id_campanha": int(id_campanha), "id_personagem": int(id_personagem)}
     df_ca = pd.concat([df_ca, pd.DataFrame([reg])], ignore_index=True)
-    if salvar_tabela(df_ca, ARQUIVO_CAMPANHA_AGENTES):
-        print(f"[OK] '{agente['nome']}' agora faz parte da campanha '{camp['nome']}'!")
+    if not salvar_tabela(df_ca, ARQUIVO_CAMPANHA_AGENTES):
+        raise OSError("Não foi possível salvar o vínculo do agente.")
+    return agente.iloc[0]["nome"]
+
+
+def adicionar_agente_campanha(camp, usuario):
+    """Explica e executa a rotina de adicionar agente campanha, respeitando as regras e validações do sistema."""
+    id_c = int(camp["id"])
+    try:
+        camp, _, mestre = _donos_permitidos(id_c, usuario)
+        while True:
+            disponiveis = agentes_disponiveis_campanha(id_c, usuario)
+            if disponiveis.empty:
+                print("[AVISO] Nenhum agente disponível para adicionar. Crie fichas em Agentes ou aguarde os jogadores entrarem na campanha." if mestre else "[AVISO] Nenhum agente seu disponível. Crie uma ficha em Agentes ou verifique os vínculos existentes.")
+                return
+            print("\n--- ADICIONAR AGENTES À MESA ---" if mestre else "\n--- SEUS AGENTES DISPONÍVEIS ---")
+            _listar_agentes_numerados(disponiveis)
+            idx = escolher_indice(len(disponiveis), "Número do agente (0 para voltar): ")
+            if idx is None:
+                return
+            nome = vincular_agente_campanha(id_c, usuario, int(disponiveis.iloc[idx]["id"]))
+            print(f"[OK] '{nome}' agora faz parte da campanha '{camp['nome']}'!")
+            if not mestre:
+                return
+    except (PermissionError, ValueError, OSError) as exc:
+        print(f"[ERRO] {exc}")
 
 
 def remover_agente_campanha(camp, usuario, mestre):
@@ -433,6 +480,7 @@ def ver_ficha_agente(id_campanha, usuario, mestre, exibir_ficha):
 # ======================================================
 
 def conceder_pp(id_campanha):
+    """Explica e executa a rotina de conceder pp, respeitando as regras e validações do sistema."""
     agentes = agentes_da_campanha(id_campanha)
     if agentes.empty:
         print("[ERRO] Não há agentes na mesa.")
@@ -463,6 +511,7 @@ def conceder_pp(id_campanha):
 
 
 def editar_campanha(camp):
+    """Explica e executa a rotina de editar campanha, respeitando as regras e validações do sistema."""
     id_c = int(camp["id"])
     while True:
         atual = obter_campanha(id_c)
@@ -519,6 +568,7 @@ def excluir_campanha(camp):
 # ======================================================
 
 def menu_campanha(id_campanha, usuario, exibir_ficha):
+    """Explica e executa a rotina de menu campanha, respeitando as regras e validações do sistema."""
     while True:
         camp = obter_campanha(id_campanha)
         if camp is None:
@@ -541,6 +591,9 @@ def menu_campanha(id_campanha, usuario, exibir_ficha):
             print("[4] Remover agente da mesa")
             print("[5] Remover jogador da campanha")
             print("[6] Excluir campanha")
+            print("[7] Painel do Mestre (status e combate)")
+            print("[8] Adicionar agentes à mesa")
+            print("[9] Ver estatísticas da campanha")
             print("[0] Voltar")
             op = input("Opção: ").strip()
 
@@ -553,6 +606,13 @@ def menu_campanha(id_campanha, usuario, exibir_ficha):
             elif op == "6":
                 if excluir_campanha(camp):
                     break
+            elif op == "7":
+                from mestre import menu_mestre
+                menu_mestre(usuario, id_campanha)
+            elif op == "8": adicionar_agente_campanha(camp, usuario)
+            elif op == "9":
+                from estatisticas import exibir_estatisticas
+                exibir_estatisticas(id_campanha)
             else: print("[ERRO] Opção inválida.")
         else:
             print("[1] Adicionar meu agente")
@@ -573,6 +633,7 @@ def menu_campanha(id_campanha, usuario, exibir_ficha):
 
 
 def listar_campanhas(usuario, exibir_ficha):
+    """Explica e executa a rotina de listar campanhas, respeitando as regras e validações do sistema."""
     uid = int(usuario["id"])
     while True:
         minhas = campanhas_do_usuario(uid)
@@ -588,13 +649,14 @@ def listar_campanhas(usuario, exibir_ficha):
         escolha = input("\nNúmero da campanha para abrir (ou 0 para voltar): ").strip()
         if escolha == "0":
             return
-        if not escolha.isdigit() or not (1 <= int(escolha) <= len(minhas)):
+        if not inteiro_valido(escolha) or not (1 <= int(escolha) <= len(minhas)):
             print("[ERRO] Número inválido.")
             continue
         menu_campanha(int(minhas.iloc[int(escolha) - 1]["id"]), usuario, exibir_ficha)
 
 
 def menu_campanhas(usuario, exibir_ficha):
+    """Explica e executa a rotina de menu campanhas, respeitando as regras e validações do sistema."""
     while True:
         print("\n--- CAMPANHAS ---")
         print("[1] Minhas Campanhas (abrir / editar / excluir)")

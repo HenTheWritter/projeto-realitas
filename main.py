@@ -10,6 +10,7 @@
 # ENTREGA 11/12: CAMPANHAS E VINCULAÇÃO AGENTE <-> CAMPANHA (campanhas.py)
 
 import os
+import math
 import random
 from datetime import date
 import pandas as pd
@@ -38,6 +39,8 @@ from prestigio import (
     menu_prestigio,
 )
 from ameacas import menu_ameacas
+from mestre import menu_mestre, texto_recursos
+from entradas import inteiro_valido, escolher_indice
 from campanhas import (
     menu_campanhas,
     limpar_usuario_campanhas,
@@ -88,6 +91,7 @@ DADOS_VALIDOS = [4, 6, 8, 10, 12, 20, 100]
 # ======================================================
 
 def obter_usuario_logado():
+    """Explica e executa a rotina de obter usuario logado, respeitando as regras e validações do sistema."""
     if not os.path.exists(ARQUIVO_SESSAO):
         return None
     try:
@@ -108,6 +112,7 @@ def obter_usuario_logado():
     return None
 
 def deslogar_usuario():
+    """Explica e executa a rotina de deslogar usuario, respeitando as regras e validações do sistema."""
     encerrar_sessao()
     print("[OK] Sessão encerrada. Você foi deslogado.")
 
@@ -117,6 +122,7 @@ def deslogar_usuario():
 # ======================================================
 
 def calcular_recursos(classe, nex, vig, pre):
+    """Explica e executa a rotina de calcular recursos, respeitando as regras e validações do sistema."""
     nivel = 20 if nex == 99 else max(1, nex // 5)
     
     if classe == "Combatente":
@@ -142,12 +148,14 @@ def calcular_recursos(classe, nex, vig, pre):
 
 
 def calcular_defesa_limite(agi, forca):
+    """Explica e executa a rotina de calcular defesa limite, respeitando as regras e validações do sistema."""
     defesa = 10 + agi
     limite_itens = forca * 5
     return defesa, limite_itens
 
 
 def validar_atributos_ordem(nex):
+    """Explica e executa a rotina de validar atributos ordem, respeitando as regras e validações do sistema."""
     pontos_totais = 9
     if nex >= 20: pontos_totais += 1
     if nex >= 50: pontos_totais += 1
@@ -187,6 +195,7 @@ def validar_atributos_ordem(nex):
 
 
 def imprimir_lista_numerada(pericias, elegiveis):
+    """Explica e executa a rotina de imprimir lista numerada, respeitando as regras e validações do sistema."""
     linhas = []
     for i, p in enumerate(elegiveis, start=1):
         valor = pericias[p]
@@ -200,6 +209,7 @@ def imprimir_lista_numerada(pericias, elegiveis):
 
 
 def distribuir_pericias(classe, nex, inte):
+    """Explica e executa a rotina de distribuir pericias, respeitando as regras e validações do sistema."""
     pericias = {p: 0 for p in LISTA_PERICIAS}
     
     print(f"\n--- TREINAMENTO DE PERÍCIAS (INT: {inte}) ---")
@@ -235,6 +245,7 @@ def distribuir_pericias(classe, nex, inte):
         qtd_escolhas = 2 + inte
 
     def escolher_da_lista(quantidade, valor_alvo, mensagem):
+        """Explica e executa a rotina de escolher da lista, respeitando as regras e validações do sistema."""
         escolhidas = 0
 
         validas = [p for p, v in pericias.items() if (valor_alvo == 5 and v == 0) or (valor_alvo == 10 and v == 5) or (valor_alvo == 15 and v == 10)]
@@ -251,7 +262,7 @@ def distribuir_pericias(classe, nex, inte):
 
             escolha = input("Digite o NÚMERO da perícia: ").strip()
 
-            if not escolha.isdigit() or not (1 <= int(escolha) <= len(validas_agora)):
+            if not inteiro_valido(escolha) or not (1 <= int(escolha) <= len(validas_agora)):
                 print(f"[ERRO] Número inválido. Escolha um valor entre 1 e {len(validas_agora)}.")
                 continue
 
@@ -261,6 +272,7 @@ def distribuir_pericias(classe, nex, inte):
             print(f"{nome_pericia.capitalize()} evoluída para +{valor_alvo}!")
 
     def escolher_evolucao_flexivel(quantidade, teto, mensagem):
+        """Explica e executa a rotina de escolher evolucao flexivel, respeitando as regras e validações do sistema."""
         escolhidas = 0
         while escolhidas < quantidade:
             elegiveis = [p for p, v in pericias.items() if v < teto]
@@ -275,7 +287,7 @@ def distribuir_pericias(classe, nex, inte):
 
             escolha = input("Digite o NÚMERO da perícia: ").strip()
 
-            if not escolha.isdigit() or not (1 <= int(escolha) <= len(elegiveis)):
+            if not inteiro_valido(escolha) or not (1 <= int(escolha) <= len(elegiveis)):
                 print(f"[ERRO] Número inválido. Escolha um valor entre 1 e {len(elegiveis)}.")
                 continue
 
@@ -313,10 +325,12 @@ def distribuir_pericias(classe, nex, inte):
 # ======================================================
 
 def rolar_dado(lados, quantidade=1):
+    """Explica e executa a rotina de rolar dado, respeitando as regras e validações do sistema."""
     return [random.randint(1, lados) for _ in range(quantidade)]
 
 
 def menu_rolar_dados_livre():
+    """Explica e executa a rotina de menu rolar dados livre, respeitando as regras e validações do sistema."""
     print("\n--- ROLAGEM LIVRE ---")
     print("[1] d4 | [2] d6 | [3] d8 | [4] d10 | [5] d12 | [6] d20 | [7] d100")
     opcoes = {str(i): lados for i, lados in enumerate(DADOS_VALIDOS, start=1)}
@@ -329,8 +343,8 @@ def menu_rolar_dados_livre():
 
     try:
         qtd = int(input("Quantidade de dados: ").strip())
-        if qtd <= 0:
-            print("[ERRO] A quantidade deve ser maior que zero.")
+        if not 1 <= qtd <= 1000:
+            print("[ERRO] A quantidade deve ficar entre 1 e 1000.")
             return
     except ValueError:
         print("[ERRO] Digite um número válido.")
@@ -344,6 +358,7 @@ def menu_rolar_dados_livre():
 
 
 def selecionar_personagem_para_teste(usuario_logado):
+    """Explica e executa a rotina de selecionar personagem para teste, respeitando as regras e validações do sistema."""
     df = carregar_tabela(ARQUIVO_PERSONAGENS)
     meus = df[df["id_usuario"].astype(int) == int(usuario_logado["id"])] if not df.empty else df
 
@@ -359,7 +374,7 @@ def selecionar_personagem_para_teste(usuario_logado):
     escolha = input("Número do agente (ou 0 para cancelar): ").strip()
     if escolha == "0":
         return None
-    if not escolha.isdigit() or not (1 <= int(escolha) <= len(meus)):
+    if not inteiro_valido(escolha) or not (1 <= int(escolha) <= len(meus)):
         print("[ERRO] Número inválido.")
         return None
 
@@ -367,6 +382,7 @@ def selecionar_personagem_para_teste(usuario_logado):
 
 
 def rolar_teste_atributo(personagem):
+    """Explica e executa a rotina de rolar teste atributo, respeitando as regras e validações do sistema."""
     atributos = ["AGI", "FOR", "INT", "PRE", "VIG"]
 
     print(f"\n--- TESTE DE ATRIBUTO ({personagem['nome']}) ---")
@@ -374,7 +390,7 @@ def rolar_teste_atributo(personagem):
         print(f"[{i}] {a} ({int(personagem[a])})")
 
     escolha = input("Escolha o atributo: ").strip()
-    if not escolha.isdigit() or not (1 <= int(escolha) <= len(atributos)):
+    if not inteiro_valido(escolha) or not (1 <= int(escolha) <= len(atributos)):
         print("[ERRO] Número inválido.")
         return
 
@@ -390,13 +406,14 @@ def rolar_teste_atributo(personagem):
 
 
 def rolar_teste_pericia(personagem):
+    """Explica e executa a rotina de rolar teste pericia, respeitando as regras e validações do sistema."""
     pericias_vals = {p: int(float(personagem.get(p, 0))) for p in LISTA_PERICIAS}
 
     print(f"\n--- TESTE DE PERÍCIA ({personagem['nome']}) ---")
     imprimir_lista_numerada(pericias_vals, LISTA_PERICIAS)
 
     escolha = input("Digite o NÚMERO da perícia: ").strip()
-    if not escolha.isdigit() or not (1 <= int(escolha) <= len(LISTA_PERICIAS)):
+    if not inteiro_valido(escolha) or not (1 <= int(escolha) <= len(LISTA_PERICIAS)):
         print("[ERRO] Número inválido.")
         return
 
@@ -416,6 +433,7 @@ def rolar_teste_pericia(personagem):
 
 
 def menu_rolagem_dados(usuario_logado=None):
+    """Explica e executa a rotina de menu rolagem dados, respeitando as regras e validações do sistema."""
     while True:
         print("\n--- ROLAGEM DE DADOS ---")
         print("[1] Rolagem Livre (escolher dado e quantidade)")
@@ -447,12 +465,16 @@ def menu_rolagem_dados(usuario_logado=None):
 # ======================================================
 
 def cadastrar_usuario():
+    """Explica e executa a rotina de cadastrar usuario, respeitando as regras e validações do sistema."""
     print("\n--- CADASTRO DE NOVO USUÁRIO ---")
     df = carregar_tabela(ARQUIVO_USUARIOS)
     
     nome = input("Nome: ").strip()
     senha = input("Senha: ").strip()
     email = input("Email: ").strip()
+    if not nome or not senha or "@" not in email or not email.split("@", 1)[0] or not email.split("@", 1)[1]:
+        print("[ERRO] Informe nome, senha e email válido.")
+        return
     
     if not df.empty and "email" in df.columns:
         emails_existentes = df["email"].astype(str).str.strip().str.lower().values
@@ -462,6 +484,9 @@ def cadastrar_usuario():
     
     try:
         idade = int(input("Idade: "))
+        if not 1 <= idade <= 120:
+            print("[ERRO] Idade deve ficar entre 1 e 120.")
+            return
     except ValueError:
         print("[ERRO] A idade precisa ser um número! Cancelado.")
         return
@@ -478,6 +503,7 @@ def cadastrar_usuario():
         print(f"[OK] Usuário '{nome}' cadastrado e logado com sucesso! (ID: {novo_id})")
 
 def fazer_login():
+    """Explica e executa a rotina de fazer login, respeitando as regras e validações do sistema."""
     print("\n--- LOGIN DE USUÁRIO ---")
     df = carregar_tabela(ARQUIVO_USUARIOS)
     if df.empty:
@@ -502,6 +528,7 @@ def fazer_login():
     return user_dict
 
 def editar_perfil_logado(usuario_logado):
+    """Explica e executa a rotina de editar perfil logado, respeitando as regras e validações do sistema."""
     print(f"\n--- EDITAR MEU PERFIL ({usuario_logado['nome']}) ---")
     df = carregar_tabela(ARQUIVO_USUARIOS)
     id_alvo = int(usuario_logado["id"])
@@ -522,7 +549,13 @@ def editar_perfil_logado(usuario_logado):
             return
 
     nova_idade_str = input(f"Nova idade (Atual: {usuario_logado['idade']}): ").strip()
-    nova_idade = int(nova_idade_str) if nova_idade_str.isdigit() else usuario_logado['idade']
+    if nova_idade_str and (not inteiro_valido(nova_idade_str) or not 1 <= int(nova_idade_str) <= 120):
+        print('[ERRO] Idade inválida. Nenhuma alteração salva.')
+        return
+    if '@' not in novo_email or not all(novo_email.split('@', 1)):
+        print('[ERRO] Email inválido.')
+        return
+    nova_idade = int(nova_idade_str) if nova_idade_str else usuario_logado['idade']
 
     mask = df["id"].astype(int) == id_alvo
     df.loc[mask, "nome"] = novo_nome
@@ -539,6 +572,7 @@ def editar_perfil_logado(usuario_logado):
         atualizar_nome_mestre(id_alvo, novo_nome)
 
 def excluir_conta_logada(usuario_logado):
+    """Explica e executa a rotina de excluir conta logada, respeitando as regras e validações do sistema."""
     df_usuarios = carregar_tabela(ARQUIVO_USUARIOS)
     id_alvo = int(usuario_logado["id"])
 
@@ -565,6 +599,7 @@ def excluir_conta_logada(usuario_logado):
 # ======================================================
 
 def escolher_classe():
+    """Explica e executa a rotina de escolher classe, respeitando as regras e validações do sistema."""
     classes = {"1": "Combatente", "2": "Especialista", "3": "Ocultista", "4": "Mundano"}
     while True:
         print("\nEscolha a Classe:")
@@ -574,6 +609,7 @@ def escolher_classe():
         print("[ERRO] Opção inválida!")
 
 def escolher_nex():
+    """Explica e executa a rotina de escolher nex, respeitando as regras e validações do sistema."""
     while True:
         try:
             nex = int(input("NEX (%) (0, 5, 10, 15... até 95, ou 99): "))
@@ -583,6 +619,7 @@ def escolher_nex():
             print("[ERRO] Digite apenas números inteiros.")
 
 def escolher_afinidade():
+    """Explica e executa a rotina de escolher afinidade, respeitando as regras e validações do sistema."""
     afinidades = {"1": "Sangue", "2": "Conhecimento", "3": "Energia", "4": "Morte", "5": "Nenhuma"}
     while True:
         print("\nSeu agente atingiu 50% de NEX! Escolha uma Afinidade:")
@@ -592,6 +629,7 @@ def escolher_afinidade():
         print("[ERRO] Opção inválida!")
 
 def cadastrar_personagem(usuario_logado):
+    """Explica e executa a rotina de cadastrar personagem, respeitando as regras e validações do sistema."""
     if not usuario_logado:
         print("[ERRO] Você precisa estar logado para criar um agente!")
         return
@@ -600,6 +638,9 @@ def cadastrar_personagem(usuario_logado):
     id_usuario = int(usuario_logado["id"])
 
     nome = input("Nome do Agente: ").strip()
+    if not nome:
+        print("[ERRO] O nome do agente é obrigatório.")
+        return
     classe = escolher_classe()
     nex = escolher_nex()
     
@@ -635,6 +676,7 @@ def cadastrar_personagem(usuario_logado):
 # ======================================================
 
 def calcular_peso_total(id_personagem):
+    """Explica e executa a rotina de calcular peso total, respeitando as regras e validações do sistema."""
     df_inv = carregar_tabela(ARQUIVO_INVENTARIO)
     df_itens = carregar_tabela(ARQUIVO_ITENS)
 
@@ -655,6 +697,7 @@ def calcular_peso_total(id_personagem):
 
 
 def exibir_inventario(id_personagem, limite_itens, pp=0):
+    """Explica e executa a rotina de exibir inventario, respeitando as regras e validações do sistema."""
     df_inv = carregar_tabela(ARQUIVO_INVENTARIO)
     df_itens = carregar_tabela(ARQUIVO_ITENS)
 
@@ -684,6 +727,7 @@ def exibir_inventario(id_personagem, limite_itens, pp=0):
 
 
 def adicionar_item_inventario(id_personagem, limite_itens, pp=0):
+    """Explica e executa a rotina de adicionar item inventario, respeitando as regras e validações do sistema."""
     df_itens = carregar_tabela(ARQUIVO_ITENS)
     if df_itens.empty:
         print("[ERRO] O catálogo de itens ainda está vazio.")
@@ -717,7 +761,7 @@ def adicionar_item_inventario(id_personagem, limite_itens, pp=0):
     escolha = input("\nDigite o NÚMERO do item (ou 0 para cancelar): ").strip()
     if escolha == "0":
         return
-    if not escolha.isdigit() or not (1 <= int(escolha) <= len(df_itens)):
+    if not inteiro_valido(escolha) or not (1 <= int(escolha) <= len(df_itens)):
         print("[ERRO] Número inválido.")
         return
 
@@ -726,8 +770,8 @@ def adicionar_item_inventario(id_personagem, limite_itens, pp=0):
 
     try:
         qtd = float(input(f"Quantidade de '{item['nome']}' a adicionar: ").strip())
-        if qtd <= 0:
-            print("[ERRO] A quantidade deve ser maior que zero.")
+        if not math.isfinite(qtd) or qtd <= 0:
+            print("[ERRO] A quantidade deve ser positiva e finita.")
             return
     except ValueError:
         print("[ERRO] Digite um número válido.")
@@ -764,6 +808,7 @@ def adicionar_item_inventario(id_personagem, limite_itens, pp=0):
 
 
 def remover_item_inventario(id_personagem):
+    """Explica e executa a rotina de remover item inventario, respeitando as regras e validações do sistema."""
     df_inv = carregar_tabela(ARQUIVO_INVENTARIO)
     df_itens = carregar_tabela(ARQUIVO_ITENS)
 
@@ -785,7 +830,7 @@ def remover_item_inventario(id_personagem):
     escolha = input("\nDigite o NÚMERO do item a remover (ou 0 para cancelar): ").strip()
     if escolha == "0":
         return
-    if not escolha.isdigit() or not (1 <= int(escolha) <= len(inv_pers)):
+    if not inteiro_valido(escolha) or not (1 <= int(escolha) <= len(inv_pers)):
         print("[ERRO] Número inválido.")
         return
 
@@ -799,7 +844,7 @@ def remover_item_inventario(id_personagem):
         print("[ERRO] Digite um número válido.")
         return
 
-    if qtd_remover <= 0:
+    if not math.isfinite(qtd_remover) or qtd_remover <= 0:
         print("[ERRO] Quantidade inválida.")
         return
 
@@ -815,6 +860,7 @@ def remover_item_inventario(id_personagem):
 
 
 def gerenciar_inventario(id_personagem):
+    """Explica e executa a rotina de gerenciar inventario, respeitando as regras e validações do sistema."""
     while True:
         df_pers = carregar_tabela(ARQUIVO_PERSONAGENS)
         linha_pers = df_pers[df_pers["id"].astype(int) == int(id_personagem)]
@@ -854,6 +900,7 @@ def gerenciar_inventario(id_personagem):
 CIRCULOS_POR_NEX = [(85, 4), (55, 3), (25, 2)]
 
 def circulo_maximo(nex):
+    """Explica e executa a rotina de circulo maximo, respeitando as regras e validações do sistema."""
     for nex_minimo, circulo in CIRCULOS_POR_NEX:
         if nex >= nex_minimo:
             return circulo
@@ -861,6 +908,7 @@ def circulo_maximo(nex):
 
 
 def _txt(valor, padrao="-"):
+    """Explica e executa a rotina de  txt, respeitando as regras e validações do sistema."""
     if valor is None or pd.isna(valor):
         return padrao
     s = str(valor).strip()
@@ -868,11 +916,13 @@ def _txt(valor, padrao="-"):
 
 
 def _elemento_curto(elemento):
+    """Explica e executa a rotina de  elemento curto, respeitando as regras e validações do sistema."""
     e = _txt(elemento)
     return "Vários" if "/" in e else e
 
 
 def _custo_texto(pe, circulo, afinidade):
+    """Explica e executa a rotina de  custo texto, respeitando as regras e validações do sistema."""
     if pe is None or pd.isna(pe):
         return "-"
     partes = [f"+{int(float(pe))} PE"]
@@ -884,6 +934,7 @@ def _custo_texto(pe, circulo, afinidade):
 
 
 def obter_rituais_agente(id_personagem):
+    """Explica e executa a rotina de obter rituais agente, respeitando as regras e validações do sistema."""
     df_ra = carregar_tabela(ARQUIVO_RITUAIS_AGENTE)
     df_r = carregar_tabela(ARQUIVO_RITUAIS)
     if df_ra.empty or df_r.empty:
@@ -893,6 +944,7 @@ def obter_rituais_agente(id_personagem):
 
 
 def exibir_rituais_ficha(id_personagem):
+    """Explica e executa a rotina de exibir rituais ficha, respeitando as regras e validações do sistema."""
     rituais = obter_rituais_agente(id_personagem)
     print("-" * 70)
     print(f" RITUAIS ({len(rituais)}):")
@@ -905,6 +957,7 @@ def exibir_rituais_ficha(id_personagem):
 
 
 def exibir_detalhes_ritual(r):
+    """Explica e executa a rotina de exibir detalhes ritual, respeitando as regras e validações do sistema."""
     print("\n" + "-" * 70)
     print(f" {str(r['nome']).upper()}  ({_txt(r['elemento'])} - {int(r['circulo'])}º círculo)")
     print(f" Resumo: {_txt(r.get('resumo'))}")
@@ -920,6 +973,7 @@ def exibir_detalhes_ritual(r):
 
 
 def ver_ritual_agente(id_personagem):
+    """Explica e executa a rotina de ver ritual agente, respeitando as regras e validações do sistema."""
     rituais = obter_rituais_agente(id_personagem)
     if rituais.empty:
         print("[ERRO] Este agente ainda não aprendeu nenhum ritual.")
@@ -932,13 +986,14 @@ def ver_ritual_agente(id_personagem):
     escolha = input("\nDigite o NÚMERO do ritual para ver detalhes (ou 0 para voltar): ").strip()
     if escolha == "0":
         return
-    if not escolha.isdigit() or not (1 <= int(escolha) <= len(rituais)):
+    if not inteiro_valido(escolha) or not (1 <= int(escolha) <= len(rituais)):
         print("[ERRO] Número inválido.")
         return
     exibir_detalhes_ritual(rituais.iloc[int(escolha) - 1])
 
 
 def adicionar_ritual(id_personagem, personagem):
+    """Explica e executa a rotina de adicionar ritual, respeitando as regras e validações do sistema."""
     df_r = carregar_tabela(ARQUIVO_RITUAIS)
     if df_r.empty:
         print("[ERRO] O catálogo de rituais (rituais.csv) está vazio ou não foi encontrado.")
@@ -958,7 +1013,7 @@ def adicionar_ritual(id_personagem, personagem):
         print(f"[{i}] {el}")
 
     filtro = input("Opção: ").strip()
-    if not filtro.isdigit() or int(filtro) > len(elementos):
+    if not inteiro_valido(filtro) or not 0 <= int(filtro) <= len(elementos):
         print("[ERRO] Opção inválida.")
         return
 
@@ -978,7 +1033,7 @@ def adicionar_ritual(id_personagem, personagem):
     escolha = input("\nDigite o NÚMERO do ritual (ou 0 para cancelar): ").strip()
     if escolha == "0":
         return
-    if not escolha.isdigit() or not (1 <= int(escolha) <= len(df_f)):
+    if not inteiro_valido(escolha) or not (1 <= int(escolha) <= len(df_f)):
         print("[ERRO] Número inválido.")
         return
 
@@ -999,6 +1054,7 @@ def adicionar_ritual(id_personagem, personagem):
 
 
 def remover_ritual(id_personagem):
+    """Explica e executa a rotina de remover ritual, respeitando as regras e validações do sistema."""
     rituais = obter_rituais_agente(id_personagem)
     if rituais.empty:
         print("[ERRO] Este agente ainda não aprendeu nenhum ritual.")
@@ -1011,7 +1067,7 @@ def remover_ritual(id_personagem):
     escolha = input("\nDigite o NÚMERO do ritual a esquecer (ou 0 para cancelar): ").strip()
     if escolha == "0":
         return
-    if not escolha.isdigit() or not (1 <= int(escolha) <= len(rituais)):
+    if not inteiro_valido(escolha) or not (1 <= int(escolha) <= len(rituais)):
         print("[ERRO] Número inválido.")
         return
 
@@ -1028,6 +1084,7 @@ def remover_ritual(id_personagem):
 
 
 def gerenciar_rituais(id_personagem):
+    """Explica e executa a rotina de gerenciar rituais, respeitando as regras e validações do sistema."""
     while True:
         df_pers = carregar_tabela(ARQUIVO_PERSONAGENS)
         linha_pers = df_pers[df_pers["id"].astype(int) == int(id_personagem)]
@@ -1069,6 +1126,7 @@ def limpar_dados_agentes(ids_personagens):
 
 
 def exibir_ficha(personagem):
+    """Explica e executa a rotina de exibir ficha, respeitando as regras e validações do sistema."""
     afinidade = personagem.get('afinidade', 'Nenhuma')
     cor = CORES_AFINIDADE.get(afinidade, RESET_COR)
     pp = obter_pp(personagem)
@@ -1079,7 +1137,7 @@ def exibir_ficha(personagem):
     print(f" CLASSE: {personagem.get('classe', 'Desconhecida')} | NEX: {personagem['NEX']}% | AFINIDADE: {afinidade}")
     print(f" PATENTE: {patente['nome']} | PP: {pp} | CRÉDITO: {patente['credito']}")
     print("-" * 70)
-    print(f" RECURSOS: PV: {personagem['pvMAX']} | SAN: {personagem['sanMAX']} | PE: {personagem['peMAX']}")
+    print(f" RECURSOS (atual/máximo): {texto_recursos(personagem)}")
     print("-" * 70)
     print(f" ATRIBUTOS: AGI:{personagem['AGI']} FOR:{personagem['FOR']} INT:{personagem['INT']} PRE:{personagem['PRE']} VIG:{personagem['VIG']}")
     print("-" * 70)
@@ -1123,6 +1181,7 @@ def exibir_ficha(personagem):
     print("="*70)
 
 def submenu_editar_agente(id_pers):
+    """Explica e executa a rotina de submenu editar agente, respeitando as regras e validações do sistema."""
     while True:
         df = carregar_tabela(ARQUIVO_PERSONAGENS)
         mask = df["id"].astype(int) == int(id_pers)
@@ -1267,6 +1326,7 @@ def submenu_editar_agente(id_pers):
 
 
 def menu_personagem(id_pers):
+    """Explica e executa a rotina de menu personagem, respeitando as regras e validações do sistema."""
     while True:
         df = carregar_tabela(ARQUIVO_PERSONAGENS)
         
@@ -1297,6 +1357,7 @@ def menu_personagem(id_pers):
             print("[ERRO] Opção inválida.")
 
 def listar_personagens(usuario_logado):
+    """Explica e executa a rotina de listar personagens, respeitando as regras e validações do sistema."""
     if not usuario_logado:
         print("[ERRO] Você precisa estar logado para ver seus agentes!")
         return
@@ -1336,65 +1397,139 @@ def listar_personagens(usuario_logado):
 # MENU PRINCIPAL
 # ======================================================
 
-def menu():
-    inicializar_banco()
-    
+def menu_agentes(usuario):
+    """Explica e executa a rotina de menu agentes, respeitando as regras e validações do sistema."""
     while True:
-        usuario_logado = obter_usuario_logado()
-        
+        print("\n--- AGENTES ---")
+        print("[1] Criar novo agente\n[2] Meus agentes (ver / editar / excluir)\n[0] Voltar")
+        op = escolher_indice(2)
+        if op is None:
+            return
+        if op == 0:
+            cadastrar_personagem(usuario)
+        else:
+            listar_personagens(usuario)
+
+
+def menu_catalogo_rituais():
+    """Explica e executa a rotina de menu catalogo rituais, respeitando as regras e validações do sistema."""
+    while True:
+        df = carregar_tabela(ARQUIVO_RITUAIS)
+        print("\n--- CATÁLOGO DE RITUAIS ---")
+        if df.empty:
+            print("Nenhum ritual cadastrado.")
+            return
+        print("[1] Listar todos\n[2] Buscar por nome\n[3] Filtrar por elemento\n[4] Filtrar por círculo\n[0] Voltar")
+        op = escolher_indice(4)
+        if op is None:
+            return
+        if op == 1:
+            trecho = input("Parte do nome: ").strip()
+            if not trecho:
+                print("[ERRO] Digite um nome.")
+                continue
+            df = df[df["nome"].astype(str).str.contains(trecho, case=False, regex=False)]
+        elif op == 2:
+            elementos = sorted(df["elemento"].dropna().astype(str).unique())
+            for i, el in enumerate(elementos, 1):
+                print(f"[{i}] {el}")
+            idx = escolher_indice(len(elementos))
+            if idx is None:
+                continue
+            df = df[df["elemento"] == elementos[idx]]
+        elif op == 3:
+            idx = escolher_indice(4, "Círculo (1 a 4; 0 cancela): ")
+            if idx is None:
+                continue
+            df = df[df["circulo"] == idx + 1]
+        df = df.sort_values(["circulo", "nome"]).reset_index(drop=True)
+        if df.empty:
+            print("Nenhum ritual encontrado.")
+            continue
+        for i, r in df.iterrows():
+            print(f"[{i + 1}] {r['nome']} | {r['elemento']} | {r['circulo']}º círculo")
+        idx = escolher_indice(len(df), "Ritual para ver detalhes (0 volta): ")
+        if idx is not None:
+            exibir_detalhes_ritual(df.iloc[idx])
+
+
+def menu_rituais_integrado(usuario=None):
+    """Explica e executa a rotina de menu rituais integrado, respeitando as regras e validações do sistema."""
+    if not usuario:
+        menu_catalogo_rituais()
+        return
+    while True:
+        print("\n--- RITUAIS ---")
+        print("[1] Consultar catálogo\n[2] Gerenciar rituais dos meus agentes\n[0] Voltar")
+        op = escolher_indice(2)
+        if op is None:
+            return
+        if op == 0:
+            menu_catalogo_rituais()
+        else:
+            agente = selecionar_personagem_para_teste(usuario)
+            if agente:
+                gerenciar_rituais(int(agente['id']))
+
+
+def menu_conta(usuario):
+    """Explica e executa a rotina de menu conta, respeitando as regras e validações do sistema."""
+    while True:
+        print("\n--- MINHA CONTA ---")
+        print("[1] Editar perfil\n[2] Excluir conta\n[3] Trocar usuário\n[4] Deslogar\n[0] Voltar")
+        op = escolher_indice(4)
+        if op is None:
+            return
+        if op == 0:
+            editar_perfil_logado(usuario)
+        elif op == 1:
+            excluir_conta_logada(usuario)
+            if not obter_usuario_logado():
+                return
+        elif op == 2:
+            fazer_login()
+            return
+        else:
+            deslogar_usuario()
+            return
+
+
+def menu():
+    """Explica e executa a rotina de menu, respeitando as regras e validações do sistema."""
+    inicializar_banco()
+    while True:
+        usuario = obter_usuario_logado()
         print("\n========================================")
-        print("   SISTEMA RPG - ORDEM PARANORMAL")
+        print("   PROJETO REALITAS | ORDEM PARANORMAL")
         print("========================================")
-        
-        if usuario_logado:
-            print(f" CONECTADO COMO: {str(usuario_logado['nome']).upper()} (ID: {usuario_logado['id']})")
-            print("----------------------------------------")
-            print("[1] Criar Novo Agente")
-            print("[2] Meus Agentes (Ver / Editar / Excluir)")
-            print("[3] Editar Meu Perfil de Usuário")
-            print("[4] Excluir Minha Conta")
-            print("[5] Trocar de Usuário (Fazer Login)")
-            print("[6] Deslogar")
-            print("[7] Rolar Dados")
-            print("[8] Campanhas")
-            print("[9] Bestiário (Ameaças Paranormais)")
-            print("[0] Sair do Sistema")
+        if usuario:
+            print(f" CONECTADO COMO: {str(usuario['nome']).upper()}")
+            print("[1] Agentes\n[2] Campanhas\n[3] Bestiário\n[4] Rituais\n[5] Painel do Mestre\n[6] Rolar Dados\n[7] Minha Conta\n[0] Sair")
+            acoes = {"1": lambda: menu_agentes(usuario), "2": lambda: menu_campanhas(usuario, exibir_ficha),
+                     "3": menu_ameacas, "4": lambda: menu_rituais_integrado(usuario),
+                     "5": lambda: menu_mestre(usuario), "6": lambda: menu_rolagem_dados(usuario),
+                     "7": lambda: menu_conta(usuario)}
         else:
             print(" NENHUM USUÁRIO LOGADO")
-            print("----------------------------------------")
-            print("[1] Fazer Login")
-            print("[2] Cadastrar Novo Usuário")
-            print("[3] Rolar Dados (livre)")
-            print("[4] Bestiário (Ameaças Paranormais)")
-            print("[0] Sair do Sistema")
+            print("[1] Fazer Login\n[2] Cadastrar Usuário\n[3] Rolar Dados\n[4] Bestiário\n[5] Rituais\n[0] Sair")
+            acoes = {"1": fazer_login, "2": cadastrar_usuario, "3": menu_rolagem_dados,
+                     "4": menu_ameacas, "5": menu_catalogo_rituais}
+        op = input("\nOpção: ").strip()
+        if op == "0":
+            print("Desconectando da Ordo Realitas... Até logo!")
+            return
+        if op not in acoes:
+            print("[ERRO] Opção inválida!")
+            continue
+        try:
+            acoes[op]()
+        except (ValueError, OverflowError, PermissionError, OSError) as exc:
+            print(f"[ERRO] Operação interrompida: {exc}")
 
-        opcao = input("\nOpção: ").strip()
-
-        if usuario_logado:
-            if opcao == "1": cadastrar_personagem(usuario_logado)
-            elif opcao == "2": listar_personagens(usuario_logado)
-            elif opcao == "3": editar_perfil_logado(usuario_logado)
-            elif opcao == "4": excluir_conta_logada(usuario_logado)
-            elif opcao == "5": fazer_login()
-            elif opcao == "6": deslogar_usuario()
-            elif opcao == "7": menu_rolagem_dados(usuario_logado)
-            elif opcao == "8": menu_campanhas(usuario_logado, exibir_ficha)
-            elif opcao == "9": menu_ameacas()
-            elif opcao == "0":
-                print("Desconectando da Ordo Realitas... Até logo!")
-                break
-            else:
-                print("[ERRO] Opção inválida!")
-        else:
-            if opcao == "1": fazer_login()
-            elif opcao == "2": cadastrar_usuario()
-            elif opcao == "3": menu_rolagem_dados()
-            elif opcao == "4": menu_ameacas()
-            elif opcao == "0":
-                print("Desconectando da Ordo Realitas... Até logo!")
-                break
-            else:
-                print("[ERRO] Opção inválida!")
 
 if __name__ == "__main__":
-    menu()
+    try:
+        os.chdir(os.path.dirname(os.path.abspath(__file__)))
+        menu()
+    except (EOFError, KeyboardInterrupt):
+        print("\nSessão de terminal encerrada. Alterações já salvas foram mantidas.")

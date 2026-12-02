@@ -218,6 +218,7 @@ def inicializar_banco():
 
 
 def carregar_tabela(nome_arquivo):
+    """Explica e executa a rotina de carregar tabela, respeitando as regras e validações do sistema."""
     try:
         return pd.read_csv(nome_arquivo)
     except Exception as e:
@@ -226,6 +227,7 @@ def carregar_tabela(nome_arquivo):
 
 
 def salvar_tabela(df, nome_arquivo):
+    """Explica e executa a rotina de salvar tabela, respeitando as regras e validações do sistema."""
     try:
         df.to_csv(nome_arquivo, index=False)
         return True
@@ -234,10 +236,12 @@ def salvar_tabela(df, nome_arquivo):
         return False
 
 def salvar_sessao(id_usuario):
+    """Explica e executa a rotina de salvar sessao, respeitando as regras e validações do sistema."""
     with open(ARQUIVO_SESSAO, "w", encoding="utf-8") as f:
         f.write(str(id_usuario))
 
 def ler_sessao():
+    """Explica e executa a rotina de ler sessao, respeitando as regras e validações do sistema."""
     if not os.path.exists(ARQUIVO_SESSAO):
         return None
     try:

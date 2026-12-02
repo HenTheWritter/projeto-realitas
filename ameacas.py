@@ -1,10 +1,12 @@
 # ENTREGA 10: TABELA DE AMEAÇAS PARANORMAIS (BESTIÁRIO)
 
 import pandas as pd
+from entradas import inteiro_valido
 from persistencia import ARQUIVO_AMEACAS, carregar_tabela
 
 
 def _txt(valor, padrao="-"):
+    """Explica e executa a rotina de  txt, respeitando as regras e validações do sistema."""
     if valor is None or pd.isna(valor):
         return padrao
     s = str(valor).strip()
@@ -12,30 +14,35 @@ def _txt(valor, padrao="-"):
 
 
 def carregar_ameacas():
+    """Explica e executa a rotina de carregar ameacas, respeitando as regras e validações do sistema."""
     df = carregar_tabela(ARQUIVO_AMEACAS)
     if df.empty:
         return df
     df["VD"] = pd.to_numeric(df["VD"], errors="coerce").fillna(0).astype(int)
-    return df.sort_values(["VD", "nome"]).reset_index(drop=True)
+    return df.sort_values(["VD", "id"]).reset_index(drop=True)
 
 
 # ---------- Filtros (Pandas) ----------
 
 def filtrar_por_vd(df, vd_min, vd_max):
+    """Explica e executa a rotina de filtrar por vd, respeitando as regras e validações do sistema."""
     return df[(df["VD"] >= vd_min) & (df["VD"] <= vd_max)].reset_index(drop=True)
 
 
 def filtrar_por_elemento(df, elemento):
+    """Explica e executa a rotina de filtrar por elemento, respeitando as regras e validações do sistema."""
     return df[df["elemento"].astype(str).str.lower() == elemento.lower()].reset_index(drop=True)
 
 
 def buscar_por_nome(df, trecho):
+    """Explica e executa a rotina de buscar por nome, respeitando as regras e validações do sistema."""
     return df[df["nome"].astype(str).str.contains(trecho, case=False, regex=False)].reset_index(drop=True)
 
 
 # ---------- Exibição ----------
 
 def listar_ameacas(df):
+    """Explica e executa a rotina de listar ameacas, respeitando as regras e validações do sistema."""
     if df.empty:
         print("   (Nenhuma criatura encontrada)")
         return
@@ -46,6 +53,7 @@ def listar_ameacas(df):
 
 
 def exibir_ameaca(a):
+    """Explica e executa a rotina de exibir ameaca, respeitando as regras e validações do sistema."""
     print("\n" + "=" * 70)
     print(f" {str(a['nome']).upper()}  (VD {a['VD']} | {_txt(a['elemento'])})")
     print("-" * 70)
@@ -60,12 +68,13 @@ def exibir_ameaca(a):
 
 
 def _escolher_para_detalhar(df):
+    """Explica e executa a rotina de  escolher para detalhar, respeitando as regras e validações do sistema."""
     if df.empty:
         return
     escolha = input("\nDigite o NÚMERO da criatura para ver os detalhes (ou 0 para voltar): ").strip()
     if escolha == "0":
         return
-    if not escolha.isdigit() or not (1 <= int(escolha) <= len(df)):
+    if not inteiro_valido(escolha) or not (1 <= int(escolha) <= len(df)):
         print("[ERRO] Número inválido.")
         return
     exibir_ameaca(df.iloc[int(escolha) - 1])
@@ -75,6 +84,7 @@ def _escolher_para_detalhar(df):
 # ---------- Menu ----------
 
 def menu_ameacas():
+    """Explica e executa a rotina de menu ameacas, respeitando as regras e validações do sistema."""
     while True:
         df = carregar_ameacas()
         print("\n--- BESTIÁRIO: AMEAÇAS PARANORMAIS ---")
@@ -118,7 +128,7 @@ def menu_ameacas():
             for i, el in enumerate(elementos, start=1):
                 print(f"[{i}] {el}")
             escolha = input("Opção: ").strip()
-            if not escolha.isdigit() or not (1 <= int(escolha) <= len(elementos)):
+            if not inteiro_valido(escolha) or not (1 <= int(escolha) <= len(elementos)):
                 print("[ERRO] Opção inválida.")
                 continue
             elemento = elementos[int(escolha) - 1]

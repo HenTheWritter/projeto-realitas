@@ -38,6 +38,7 @@ def obter_pp(personagem):
 
 
 def obter_patente(pp):
+    """Explica e executa a rotina de obter patente, respeitando as regras e validações do sistema."""
     atual = PATENTES[0]
     for patente in PATENTES:
         if pp >= patente["pp"]:
@@ -46,6 +47,7 @@ def obter_patente(pp):
 
 
 def proxima_patente(pp):
+    """Explica e executa a rotina de proxima patente, respeitando as regras e validações do sistema."""
     for patente in PATENTES:
         if patente["pp"] > pp:
             return patente
@@ -90,10 +92,12 @@ def normalizar_categoria(valor):
 
 
 def rotulo_categoria(valor):
+    """Explica e executa a rotina de rotulo categoria, respeitando as regras e validações do sistema."""
     return ROMANOS[normalizar_categoria(valor)]
 
 
 def contar_itens_por_categoria(id_personagem):
+    """Explica e executa a rotina de contar itens por categoria, respeitando as regras e validações do sistema."""
     contagem = {0: 0.0, 1: 0.0, 2: 0.0, 3: 0.0, 4: 0.0}
     df_inv = carregar_tabela(ARQUIVO_INVENTARIO)
     df_itens = carregar_tabela(ARQUIVO_ITENS)
@@ -158,6 +162,7 @@ def avisos_excesso(id_personagem, pp):
 # ======================================================
 
 def exibir_tabela_patentes(pp_atual):
+    """Explica e executa a rotina de exibir tabela patentes, respeitando as regras e validações do sistema."""
     nome_atual = obter_patente(pp_atual)["nome"]
     print(f"   {'Patente'.ljust(22)}{'PP'.rjust(4)}  {'Crédito'.ljust(10)}  Cat.I  II  III  IV")
     for p in PATENTES:
@@ -168,6 +173,7 @@ def exibir_tabela_patentes(pp_atual):
 
 
 def menu_prestigio(id_personagem):
+    """Explica e executa a rotina de menu prestigio, respeitando as regras e validações do sistema."""
     while True:
         df = carregar_tabela(ARQUIVO_PERSONAGENS)
         linha = df[df["id"].astype(int) == int(id_personagem)]
